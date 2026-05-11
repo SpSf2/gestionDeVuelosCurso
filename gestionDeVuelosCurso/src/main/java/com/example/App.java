@@ -11,6 +11,7 @@ import java.util.List;
 public class App {
     public static void main(String[] args) {
         // PUNTO A)
+    	List<Vuelo> vuelos;
     	// para todos lo vuelos creamos una lista de espera de 10 pasajeros
     	
     	List<Pasajero> listaEspera = Arrays.asList(
@@ -114,7 +115,7 @@ public class App {
 				.horaSalida(LocalTime.of(15,30))
 				.fechaLlegada(LocalDate.of(2026, Month.MAY, LocalDate.now().getDayOfMonth()))
 				.horaLlegada(LocalTime.of(15,30))
-				.totalPlazas(1)
+				.totalPlazas(3)
 				.build();
     	
     	//lista de pasajeros del vuelo 1. Se utilizará el metodo add para meter pasajeros aqui
@@ -122,7 +123,7 @@ public class App {
     	
     	// este es el metodo refactorizado.  Le hemos pasado todo lo que esta en parentesis que esta en el codigo abajo de los print
     	// el cual fue generado en la refactorización que hicimos
-    	crearListadoPasajeros(listaEspera, vuelo1, pasajerosVuelo1);
+    	crearListadoPasajeros(listaEspera, vuelo1, pasajerosVuelo1, vuelos);
     	
     	System.out.println("\nLista de Pasajeros del Vuelo 1");
     	pasajerosVuelo1.forEach(System.out::println);
@@ -135,7 +136,7 @@ public class App {
 				.horaSalida(LocalTime.of(14,30))
 				.fechaLlegada(LocalDate.of(2026, Month.MAY, LocalDate.now().getDayOfMonth()))
 				.horaLlegada(LocalTime.of(23,30))
-				.totalPlazas(2)
+				.totalPlazas(3)
 				.build();
     	
     	//lista de pasajeros del vuelo 2. 
@@ -174,7 +175,8 @@ public class App {
        
     
         
-    }
+    
+    /*
     // Este es el código que se generó con la refactorización
 	private static void crearListadoPasajeros(List<Pasajero> listaEspera, Vuelo vuelo,
 			List<Pasajero> pasajerosVuelo) {
@@ -193,9 +195,45 @@ public class App {
 	vuelo.setPasajeros(pasajerosVuelo);
 	// se ha modificado el metodo para que solo se cambie la variable vuelo1 en todos los sitios y se agregue el vuelo siguiente a agregar
 	// ejm: vuelo3, 3 en todas las palabras vuelo, Vuelo, se ejecuta el codigo y el vuelo3 recibe los pasajeros. Asi para cada vez que 
-	// agregue un vuelo
+	// agregue un vuelo  */
+    
+    // Modificación del metodo refactorizado para que no se repitan los pasajeros en los diferentes vuelos y que aleatoriamente se puedan
+    // agregar menos pasajeros de los que el vuelo admite
+    
+    /* Solución de Dani buena para su código. porque a partir de una array, la lista resultante es de tamaño fijo, puedes cambiar 
+     * elementos pero no puedes cambiar el tamaño, osea no se puede eliminar campos, registros, etc. 
+	    private static void crearListadoPasajeros(List<Pasajero> listaEspera, Vuelo vuelo,
+	            List<Pasajero> pasajerosVuelo) {
+	    int numPasajeros = (int) (Math.random() * vuelo.getTotalPlazas()) + 1;
+	    while (pasajerosVuelo.size() < numPasajeros) {
+	            
+	            int indiceAleatorio = (int) (Math.random() * listaEspera.size());
+	            Pasajero pasajeroAleatorio = listaEspera.get(indiceAleatorio);
+	            pasajerosVuelo.add(pasajeroAleatorio);
+	            listaEspera.remove(indiceAleatorio);
+	    }
+	    //Agregar listado de pasajeros resultante al vuelo. 
+	    vuelo.setPasajeros(pasajerosVuelo); */
+    			
+	 private static void crearListadoPasajeros(List<Pasajero> listaEspera, Vuelo vuelo,
+	            List<Pasajero> pasajerosVuelo, List<Vuelo> vuelos) {
+	    int numPasajeros = (int) (Math.random() * vuelo.getTotalPlazas()) + 1;
+	    while (pasajerosVuelo.size() < numPasajeros) {
+	            
+	            int indiceAleatorio = (int) (Math.random() * listaEspera.size());
+	            Pasajero pasajeroAleatorio = listaEspera.get(indiceAleatorio);
+	          
+	            //Comprobar que el pasajero p no esta en la lista de vuelos:
+	            
+	            vuelos.stream().flatMap(vuelo -> vuelo.getPasajeros())
+	    		if (!pasajerosVuelo.contains(p)) {
+	    			pasajerosVuelo.add(p);// 
+	    }
+	    //Agregar listado de pasajeros resultante al vuelo. 
+	    vuelo.setPasajeros(pasajerosVuelo); */
 	}
 }
+
 
 
 
