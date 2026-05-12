@@ -11,7 +11,7 @@ import java.util.List;
 public class App {
     public static void main(String[] args) {
         // PUNTO A)
-    	List<Vuelo> vuelos;
+    	List<Vuelo> vuelos = new ArrayList<Vuelo>();
     	// para todos lo vuelos creamos una lista de espera de 10 pasajeros
     	
     	List<Pasajero> listaEspera = Arrays.asList(
@@ -124,6 +124,7 @@ public class App {
     	// este es el metodo refactorizado.  Le hemos pasado todo lo que esta en parentesis que esta en el codigo abajo de los print
     	// el cual fue generado en la refactorización que hicimos
     	crearListadoPasajeros(listaEspera, vuelo1, pasajerosVuelo1, vuelos);
+    	vuelos.add(vuelo1);
     	
     	System.out.println("\nLista de Pasajeros del Vuelo 1");
     	pasajerosVuelo1.forEach(System.out::println);
@@ -142,7 +143,8 @@ public class App {
     	//lista de pasajeros del vuelo 2. 
     	    	List<Pasajero> pasajerosVuelo2 = new ArrayList<Pasajero>();
     	// Se invoca al metodo refactorizado con los datos del vuelo 2
-    	crearListadoPasajeros(listaEspera, vuelo2, pasajerosVuelo2);
+    	crearListadoPasajeros(listaEspera, vuelo2, pasajerosVuelo2, vuelos);
+    	vuelos.add(vuelo2);
     	
     	System.out.println("\nLista de Pasajeros del Vuelo 2");
     	pasajerosVuelo2.forEach(System.out::println);
@@ -161,7 +163,8 @@ public class App {
 
     			List<Pasajero> pasajerosVuelo3 = new ArrayList<Pasajero>();
 
-    			crearListadoPasajeros(listaEspera, vuelo3, pasajerosVuelo3);
+    			crearListadoPasajeros(listaEspera, vuelo3, pasajerosVuelo3, vuelos);
+    			vuelos.add(vuelo3);
 
     			// Imprimimos la lista de pasajeros del Vuelo 3
 
@@ -171,7 +174,7 @@ public class App {
     	
     	
     	
-    	
+    }	
        
     
         
@@ -215,26 +218,37 @@ public class App {
 	    //Agregar listado de pasajeros resultante al vuelo. 
 	    vuelo.setPasajeros(pasajerosVuelo); */
     			
-	 private static void crearListadoPasajeros(List<Pasajero> listaEspera, Vuelo vuelo,
-	            List<Pasajero> pasajerosVuelo, List<Vuelo> vuelos) {
-	    int numPasajeros = (int) (Math.random() * vuelo.getTotalPlazas()) + 1;
-	    while (pasajerosVuelo.size() < numPasajeros) {
-	            
-	            int indiceAleatorio = (int) (Math.random() * listaEspera.size());
-	            Pasajero pasajeroAleatorio = listaEspera.get(indiceAleatorio);
-	          
-	            //Comprobar que el pasajero p no esta en la lista de vuelos:
-	            
-	            vuelos.stream().flatMap(vuelo -> vuelo.getPasajeros())
-	    		if (!pasajerosVuelo.contains(p)) {
-	    			pasajerosVuelo.add(p);// 
-	    }
-	    //Agregar listado de pasajeros resultante al vuelo. 
-	    vuelo.setPasajeros(pasajerosVuelo); */
+    /* Solucion del Profesor y la Jorge Pascual, implica pasar como parametro al metodo siguiente
+	 * la lista con los vuelos construidos hasta el momento de la llamada al metodo */
+
+	private static void crearListadoPasajeros(List<Pasajero> listaEspera, Vuelo vuelo,
+			List<Pasajero> pasajerosVuelo, List<Vuelo> vuelos) {
+		
+		int numPasajeros = (int) (Math.random() * vuelo.getTotalPlazas()) + 1;
+		
+		while (pasajerosVuelo.size() < numPasajeros) {
+
+			int indiceAleatorio = (int) (Math.random() * listaEspera.size());
+			Pasajero pasajeroAleatorio = listaEspera.get(indiceAleatorio);
+			
+			// Comprobar que el pasajero obtenido aleatoriamente de la lista de Espera 
+			// no este en ninguna de las listas de pasajero de la lista de vuelos
+			
+			boolean pasajeroExistenteEnAlgunVueloYa =  vuelos.stream()
+					.flatMap(v -> v.getPasajeros().stream())
+					.anyMatch(pasajero -> pasajero.equals(pasajeroAleatorio));
+			
+			if (pasajerosVuelo.contains(pasajeroAleatorio) == false && 
+					pasajeroExistenteEnAlgunVueloYa == false) {
+				pasajerosVuelo.add(pasajeroAleatorio);
+			}
+			
+		}
+		
+		// Agregar listado de pasajeros resultante al vuelo.
+		vuelo.setPasajeros(pasajerosVuelo);
 	}
 }
-
-
 
 
 
