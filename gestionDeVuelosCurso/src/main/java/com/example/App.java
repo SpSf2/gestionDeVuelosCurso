@@ -2,11 +2,19 @@ package com.example;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.Month;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAdjuster;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import static java.util.stream.Collectors.*;
 
 public class App {
     public static void main(String[] args) {
@@ -171,9 +179,132 @@ public class App {
     			System.out.println("\nLista de Pasajeros del Vuelo 3");
     			pasajerosVuelo3.forEach(System.out::println);
     	
+    	/* Recorrer la lista de vuelos, recuperar y mostrar el vuelo que tiene más pasajeros:
+    	 * Variante #1:
+    	 // Optional<Vuelo> significa: “puede haber un vuelo, o puede no haber ninguno”. protege contra pointexceptionNull
+    	Optional<Vuelo> optionalVuelo  = vuelos.stream()  // Convierte la lista vuelos en un flujo. Así puedes aplicar operaciones como max, filter, map, etc.
+    		.max((v1, v2) -> Integer.valueOf(v1.getPasajeros().size()) 
+    				.compareTo(v2.getPasajeros().size())); // Compara el número de pasajeros de v1 con el de v2.
+    //Integer.valueOf(...) convierte ese número en un Integer objeto, para poder usar .compareTo(...) y hacer mas funciones u operaciones. de lo contrario seria imposible
+    	*/
+    	// Variante #2
+    			Optional<Vuelo> optionalVuelo = vuelos.stream()
+    				    .max(Comparator.comparingInt(v -> v.getPasajeros().size()));
     	
+    	if (optionalVuelo.isPresent())
+    		System.out.println("El Vuelo que más Pasajeros tiene es : " + optionalVuelo.get());
     	
+    	// Recuperar y mostrar el vuelo que tiene el menor precio
     	
+    	// EJERCICIO EXTRA: Recuperar y mostrar el vuelo que tiene el menor precio. 
+
+        System.out.println("----- Vuelo más barato -----");
+
+        vuelos.stream()
+                   .min(Comparator.comparingDouble(v -> v.getPrecio().doubleValue()))
+                   .ifPresent(v -> System.out.println("Destino: " + v.getDestino() + " | Precio: " + v.getPrecio()));
+    	
+        
+        // Punto 1: Cual vuelo esta completo?
+        List<Vuelo> vuelosCompleto = vuelos.stream()
+        		.filter(v -> v.getPasajeros().size() == v.getTotalPlazas())
+        		.toList();
+        System.out.println("El vuelo que esta completo es: ");
+        vuelosCompleto.forEach(System.out::println);
+        
+        // Vuelo que sale hoy:
+        List<Vuelo> vuelosHoy = vuelos.stream()
+        		.filter(v -> v.getFechaSalida().isEqual(LocalDate.now()))
+        		.toList();
+        System.out.println("Vuelo que sale hoy: " + vuelosHoy);
+        
+        // punto 3: vuelo de más de 10 horas:
+        List<Vuelo> vuelosMasDe10Horas = vuelos.stream()
+        		.filter(v -> ChronoUnit.HOURS.between(
+        				LocalDateTime.of(v.getFechaSalida(), v.getHoraSalida()),
+        				LocalDateTime.of(v.getFechaLlegada(), v.getHoraLlegada())) > 10)
+        		.toList();
+        System.out.println("Vuelo de más de 10 horas: " + vuelosMasDe10Horas);
+        
+         // Mismo codigo que el ejercicio 3 solo que ahora en el filtro en vez de poner
+                // 10 horas pondremos 24.
+
+                System.out.println("----- Vuelos con un día o más de duración -----");
+                vuelos.stream()
+                                .filter(v -> v.getDuracionEnHoras() > 23)
+                                .forEach(v -> System.out.println("Destino: " + v.getDestino()
+                                                + " | Duración: " + v.getDuracionEnHoras() + " horas"));
+         
+        // Punto 4:       
+                
+                
+                
+        // punto 5: Obtener una coleccion que almacene un listado de pasajeros agrupados por el destino del vuelo
+         Map<Destino, List<Pasajero>> pasajerosPorDestino =  vuelos.stream()
+        		 .collect(toMap(Vuelo::getDestino, Vuelo::getPasajeros));
+         
+        
+        // Punto 6: Crear una colección que almacene los vuelos que estan programados para salir los últimos 10 días
+       // del mes en curso
+         List<Vuelo> vuelosUltimos10DiasMes = vuelos.stream()
+        		 .filter(v -> v.getFechaSalida().with(TemporalAdjusters.lastDayOfMonth()).minusDays(10)
+        				 .isBefore(v.getFechaSalida()))
+        		 		  .toList();
+
+         System.out.println("Vuelos que salen en los últimos 10 Días del mes: " + vuelosUltimos10DiasMes);
+         
+         // si queremos considerar el mes en curso para la solución del purto 6:
+         List<Vuelo> ultimos10DiasMesActual = vuelos.stream()
+        		 .filter(v ->  v.getFechaSalida().with(TemporalAdjusters.lastDayOfMonth()).minusDays(10)
+        				 .isBefore(v.getFechaSalida()) && v.getFechaSalida().getMonth().equals(LocalDate.now().getMonth()))
+        		 .toList();
+        /* Solución de Jorge al punto 6:
+         *     LocalDate ultimoDiaMesActual = LocalDate.now().with(TemporalAdjusters.lastDayOfMonth());
+    LocalDate fechaAnterior = ultimoDiaMesActual.minusDays(10);
+    SortedMap<LocalDate, List<Vuelo>> vuelosUltimosDias = vuelos.stream().filter(
+      v -> {
+        LocalDate fecha = v.getFechaSalida();
+        return fecha.isEqual(ultimoDiaMesActual) || fecha.isBefore(ultimoDiaMesActual) && fecha.isAfter(
+            fechaAnterior);
+      }).collect(
+          Collectors.groupingBy(
+            Vuelo::getFechaSalida,
+            TreeMap::new,
+            Collectors.toList()
+          )
+        );         */
+         
+         // Punto 7: Crear una colección que almacene los pasajeros por genero y por edad
+         Map<Genero, Map<Long, List<Pasajero>>> pasajeroPorGeneroYEdad = vuelos.stream()
+        		.flatMap(v -> v.getPasajeros().stream())
+        		.collect(groupingBy(Pasajero::genero,
+        				groupingBy(Pasajero::edad)));
+         
+         pasajeroPorGeneroYEdad.forEach((genero, mapaEdad) -> {
+        	    System.out.println("GÉNERO: " + genero);
+        	    mapaEdad.forEach((edad, listaPasajeros) -> {
+        	        System.out.println("  Edad " + edad + ": " + listaPasajeros.size() + " pasajeros");
+        	        listaPasajeros.forEach(p -> System.out.println("    - " + p));  // o p.toString() custom
+        	    });
+        	    System.out.println("---");
+        	});
+         
+         // punto 8:
+         
+         pasajeroPorGeneroYEdad.entrySet().forEach(entry -> {
+        	 Genero genero = entry.getKey();
+         System.out.println("Del Genero: " + genero);
+         
+         var valor = entry.getValue();
+         valor.entrySet().forEach(entry2 -> {
+        	 
+        	 System.out.println("Con Edad: " + entry2.getKey());
+        	 System.out.println("El Listado de pasajeros, ordenadois segun el orden natural es: ");
+        	 entry2.getValue().stream().sorted().forEach(System.out::println);
+         });
+        	 
+         });
+         
     }	
        
     

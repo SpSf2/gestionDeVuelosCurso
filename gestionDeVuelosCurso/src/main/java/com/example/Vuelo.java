@@ -1,6 +1,7 @@
 package com.example;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -25,4 +26,10 @@ public class Vuelo {
 	private int totalPlazas;
 	private List<Pasajero> pasajeros;
 	
+	public long getDuracionEnHoras() {  // Metodo para calculo de horas de viaje
+	    return Duration.between(
+	        fechaSalida.atTime(horaSalida),
+	        fechaLlegada.atTime(horaLlegada)
+	    ).toHours();
+	}
 }
