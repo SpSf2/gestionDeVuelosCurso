@@ -1,10 +1,12 @@
 package com.example;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.Month;
+import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAdjusters;
@@ -12,8 +14,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
+import java.util.stream.Stream;
+
 import static java.util.stream.Collectors.*;
 
 public class App {
@@ -141,7 +147,7 @@ public class App {
     	Vuelo vuelo2 = Vuelo.builder()
     			.destino(Destino.BAR)
     			.precio(new BigDecimal(170.00))
-    			.fechaSalida(LocalDate.of(2026, Month.MAY, LocalDate.now().getDayOfMonth()))
+    			.fechaSalida(LocalDate.of(2026, Month.JULY, LocalDate.now().getDayOfMonth()))
 				.horaSalida(LocalTime.of(14,30))
 				.fechaLlegada(LocalDate.of(2026, Month.MAY, LocalDate.now().getDayOfMonth()))
 				.horaLlegada(LocalTime.of(23,30))
@@ -275,6 +281,7 @@ public class App {
         );         */
          
          // Punto 7: Crear una colección que almacene los pasajeros por genero y por edad
+         System.out.println("\nPasajeros ORDENANDOS POR GENERO Y EDAD");
          Map<Genero, Map<Long, List<Pasajero>>> pasajeroPorGeneroYEdad = vuelos.stream()
         		.flatMap(v -> v.getPasajeros().stream())
         		.collect(groupingBy(Pasajero::genero,
@@ -289,8 +296,8 @@ public class App {
         	    System.out.println("---");
         	});
          
-         // punto 8:
-         
+  // punto 8: Mostrar la colección anterior ordenada por el nombre y los apellidos de los pasajeros en orden natural.
+         System.out.println("\nColección ordenada por Nombre  y Apellido en orden Natural");
          pasajeroPorGeneroYEdad.entrySet().forEach(entry -> {
         	 Genero genero = entry.getKey();
          System.out.println("Del Genero: " + genero);
@@ -305,8 +312,142 @@ public class App {
         	 
          });
          
-    }	
-       
+  // Punto 9: Mostrar la colección del punto 7 ordenada en orden alfabético inverso por el primer apellido, sin modificar el orden natural de la clase Pasajero.
+         System.out.println("\nEl Listado de pasajeros, ordenados  por el Primer Apellido en  orden inverso: ");
+         pasajeroPorGeneroYEdad.entrySet().forEach(entry -> {
+        	 Genero genero = entry.getKey();
+         System.out.println("Del Genero: " + genero);  //mismo ejercicio 8, solo se cambia la ultima linea
+         
+         var valor = entry.getValue();
+         valor.entrySet().forEach(entry2 -> {
+        	 
+        	 System.out.println("Con Edad: " + entry2.getKey());
+        	 
+        	 entry2.getValue().stream()
+        	 	   .sorted(Comparator.comparing(Pasajero::primerApellido).reversed()) 
+        	 	   .forEach(System.out::println);
+         });
+    	 
+         });
+         
+   // Punto 10: Obtener una colección que almacene el nombre y el apellido de los pasajeros, agrupado por las horas de duración de su viaje.
+         // Esta es una lista donde va un record, entonces en NombreApellidos clic crear record e ingresamos los parametros
+         // public record NombreApellidos(String nombre, String primerApellido, String segundoApellido)
+         Map<Long, List<NombreApellidos>> nombreApellidosDEPasajerosPorDuracionDelVuelo =  vuelos.stream()
+        		 // vamos a la clase Vuelo y ya habiamos creado: Metodo para calculo de horas de viaje, si no crearlo
+        		 .collect(groupingBy(Vuelo::getDuracionEnHoras,
+        				 flatMapping((Vuelo v) -> v.getPasajeros().stream(),
+        						 mapping(p -> new NombreApellidos(p.nombre(),
+        								 			p.primerApellido(),
+        								 			 p.segundoApellido()),
+        								 toList()))));
+         System.out.println("\nEl Listado de pasajeros, ordenados  por Horas de Duración del Vuelo: ");
+         
+    
+       /*  Map<Long, List<NombreApellidos>> nombreApellidosDePasajerosPorDuracionDelVuelo = vuelos.stream()
+        		 .collect(groupingBy(Vuelo::getDuracionEnHoras, 
+        		 flatMapping((Vuelo v) -> v.getPasajeros().stream(), // res del prof.
+        		 mapping(p -> new NombreApellidos(p.nombre(),
+        		 p.primerApellido(), 
+        		 p.segundoApellido()), 
+        		 toList()))));*/
+    
+    // /* Pto 11 */
+
+    	  System.out.println("\nPTO 11 Mostrar el listado de pasajeros ordenado de mayor a menor por la duración del viaje");
+
+    	  Map<Long, List<NombreApellidos>> nombreApellidosDePasajerosPorDuracionDelVueloOrdenado;
+
+    	  nombreApellidosDePasajerosPorDuracionDelVueloOrdenado = new TreeMap<>(Comparator.reverseOrder());
+
+    	  nombreApellidosDePasajerosPorDuracionDelVueloOrdenado
+    	  .putAll(nombreApellidosDEPasajerosPorDuracionDelVuelo);
+
+    	  System.out.println(nombreApellidosDePasajerosPorDuracionDelVueloOrdenado);
+    	  
+    // Punto 12: Recuperar el vuelo que tiene la máxima duración y mostrar sus pasajeros agrupados por género y edad del pasajero
+	
+    	  Optional<Vuelo> optVuelo = vuelos.stream() //en vuelos estan todos los vuelos por eso arrancamos desde aqui conviertiendolo en flujo
+    	  	.max(Comparator.comparingLong(Vuelo::getDuracionEnHoras));// compara el vuelo que tenga la max duración
+    	    
+    	  	if(optVuelo.isPresent()) {
+    	  		Vuelo vueloMaximaDuracion = optVuelo.get();
+    	  		
+    	  		Map<Genero, Map<Long, List<Pasajero>>> pasPorGeneroYEdad = vueloMaximaDuracion.getPasajeros()
+    	  			.stream()
+    	  			.collect(groupingBy(Pasajero::genero,
+    	  						groupingBy(Pasajero::edad)));
+    	  		System.out.println("\nPto 12: Recuperar el vuelo que tiene la máxima duración y mostrar sus pasajeros agrupados por género y edad del pasajero");
+    	  		System.out.println(pasPorGeneroYEdad);
+    	  	
+    // Variante del 12
+    	  		System.out.println("\nVariante del 12");
+    	  	vuelos.stream()
+    	  		.max(Comparator.comparingLong(Vuelo::getDuracionEnHoras))
+    	  		.ifPresent(vuelo -> {
+    	  			vuelo.getPasajeros().stream()
+    	  				.collect(groupingBy(Pasajero::genero,
+    	  							groupingBy(Pasajero::edad)))
+    	  				.entrySet().forEach(System.out::println);
+    	  		});
+    	  			
+    // Punto 13: Enviar un mensaje a los pasajeros cuyo vuelo saldrá en las próximas 3 horas
+    	  	vuelos.stream()
+    	  	.filter(v -> LocalDateTime.now()
+    	  			.plusHours(3)
+    	  			.isAfter(LocalDateTime.of(v.getFechaSalida(), v.getHoraSalida())))
+    	  	.flatMap(v -> v.getPasajeros().stream())
+    	  	.forEach(p -> System.out.println("Buen viaje " + p.nombre() + " " + p.primerApellido()));
+    // esto se lee así: si la hora aumentada en 3 esta después de la hora que agregamos en isAfter = true, entonces este vuelo no saldrá después de las 3 horas
+    	  	// y se sacan los pasajeros que piden en una lista de pasajeros
+    	  	
+   // Pto 14: mismo 13 en 3 dias
+    	  	
+    	  	
+  /* Pto 15: Crear una colección que almacene el listado de pasajeros agrupado por el día en que tiene lugar su vuelo, considerando que el vuelo tiene lugar en el
+mes en curso. Al mostrar la colección resultante, mostrar el nombre del día
+de la semana en español. */ 
+    	 Map<DayOfWeek, List<Pasajero>> pasajerosPorDiaDelVuelo;
+    	 
+    	pasajerosPorDiaDelVuelo = vuelos.stream()
+    		.filter(v -> v.getFechaSalida().getMonth().equals(LocalDate.now().getMonth()))
+    	 	.collect(groupingBy(v -> v.getFechaSalida().getDayOfWeek(),
+    	 			flatMapping(v -> v.getPasajeros().stream(),
+    	 					toList())));
+    	  	
+    	 // Recorrer el Mapa anterior y mostrar el dia de la semana en que tiene lugar el vuelo en Español
+    	 
+    	 Locale locale = Locale.of("es", "ES");
+    	 
+    	 pasajerosPorDiaDelVuelo.entrySet().forEach(entry -> {
+    		System.out.println("El día " + entry.getKey()
+    				.getDisplayName(TextStyle.FULL, locale)); 
+    		
+    		System.out.println("Los Pasajeros que vuelan son los siguientes: ");
+    		
+    		entry.getValue().forEach(System.out::println);
+    		
+    	 });
+    	  	
+   // 16.Crear una colección de los vuelos que no están previstos para el mes en curso y
+   // 	 mostrar el nombre del mes para el cual está prevista su fecha de salida, en español
+    	 System.out.println("\nSolución al Punto 16");
+    	 List<Vuelo> vuelosNoEsteMes = vuelos.stream()
+    			 .filter(v -> ! v.getFechaSalida().getMonth().equals(LocalDate.now().getMonth()))
+    			 .toList();
+    	 
+    	 vuelosNoEsteMes.forEach(v -> {
+    		System.out.println("\nEl Vuelo con destino a " + v.getDestino() + ", sale el mes de: ");
+    		System.out.println(v.getFechaSalida().getMonth().getDisplayName(TextStyle.FULL, locale)); 
+    	 });
+    	 
+    	 
+    	 
+    	 
+    	 
+    	 
+    	  }   		 
+    }   
     
         
     
